@@ -1428,7 +1428,7 @@
         if (errorNominees.has(entry.index)) {
           const message = document.createElement("p");
           message.className = "nominee-error";
-          message.textContent = "座席をご用意できませんでした。";
+          message.textContent = "🚨ランエラ発生🚨座席をご用意できませんでした。";
           ticket.appendChild(message);
         } else {
           for (const seat of assignments.get(entry.index) || []) {
