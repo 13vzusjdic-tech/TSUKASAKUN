@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20153d">
+  <title>あけおめ発券シュミレーター</title>
+  <style>
+    :root {
+      --gold: #ffe69b;
+      --ink: #38254f;
+      --paper: rgba(255,255,255,.95);
+    }
+
+    * { box-sizing: border-box; }
+
+     body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 18px 12px 40px;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, #6753a8 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 22%, #ffe69b 0 2px, transparent 3px),
+    radial-gradient(circle at 32% 38%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 75% 65%, #fff 0 1px, transparent 2px),
+    linear-gradient(160deg, #17132f, #38235d 55%, #65437c);
+  background-size: 90px 90px, 130px 130px, 70px 70px, 110px 110px, auto;
+}
+
+    button, select { font: inherit; }
+    .app { width: min(100%, 560px); margin: 0 auto; }
+
+    .hero {
+      padding: 20px 10px 18px;
+      text-align: center;
+      color: white;
+    }
+
+    .sparkle { color: var(--gold); letter-spacing: .35em; }
+
+    h1 {
+      margin: 8px 0;
+      font-size: clamp(25px, 7vw, 36px);
+      line-height: 1.35;
+      text-shadow: 0 3px 16px #f4a8d7aa;
+    }
+
+    .venue { margin: 0; color: #eee2ff; font-size: 14px; }
+
+    .card {
+      margin: 12px 0;
+      padding: 20px;
+      border: 2px solid white;
+      border-radius: 24px;
+      background: var(--paper);
+      box-shadow: 0 12px 35px #0f092c66;
+    }
+
+    h2 { margin: 0 0 14px; color: #583b82; font-size: 19px; }
+
+    .hint {
+      margin: -5px 0 14px;
+      color: #776887;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .dates {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .date-button {
+      min-height: 52px;
+      padding: 12px 8px;
+      border: 2px solid #e6d9f6;
+      border-radius: 15px;
+      background: white;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .date-button.selected {
+      border-color: #b893e6;
+      background: linear-gradient(135deg, #ffdbeb, #e6d8ff);
+      box-shadow: 0 3px 10px #a77dc944;
+    }
+
+    .controls, .bulk-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e6d9f6;
+      border-radius: 13px;
+      background: white;
+      color: var(--ink);
+    }
+
+    .bulk-controls { margin-bottom: 5px; }
+    .bulk-controls select { padding: 9px; }
+
+    .bulk-button, .history-button {
+      padding: 8px 12px;
+      border: 1px solid #d9c6ed;
+      border-radius: 11px;
+      background: white;
+      color: #583b82;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bulk-status {
+      min-height: 1.4em;
+      margin: 0 0 10px;
+      color: #79678a;
+      font-size: 12px;
+    }
+
+    .nominee-list { display: grid; gap: 9px; }
+
+    .nominee {
+      display: grid;
+      grid-template-columns: 1fr 132px;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid #eee4fb;
+      border-radius: 13px;
+      background: #fbf8ff;
+    }
+
+    .nominee label { font-size: 14px; font-weight: 700; }
+    .nominee select { padding: 8px; }
+
+    .total {
+      margin: 13px 0 0;
+      color: #69469a;
+      text-align: right;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .stat {
+      padding: 12px 8px;
+      border: 1px solid #e8d9f6;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff4fa, #f3edff);
+    }
+
+    .stat-label { display: block; color: #79678a; font-size: 12px; }
+
+    .stat-value {
+      display: block;
+      color: #583b82;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .stat-unit { font-size: 13px; font-weight: 700; }
+
+    .ticket-button {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 18px;
+      background: linear-gradient(110deg, #ffe89f, #ffb9d8, #d7c5ff);
+      box-shadow: 0 6px 0 #b793cf;
+      color: #4a2d68;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .ticket-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #b793cf;
+    }
+
+    .ticket-button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .result-ticket {
+      position: relative;
+      overflow: hidden;
+      margin: 11px 0;
+      padding: 15px;
+      border: 2px dashed #c5a6e8;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff, #fff5fb 55%, #f4efff);
+    }
+
+    .result-ticket::after {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      color: #e4b7ce;
+      font-size: 24px;
+      content: "✦";
+    }
+
+    .ticket-top { color: #856d9e; font-size: 12px; }
+
+    .seat {
+      display: block;
+      margin-top: 6px;
+      color: #50306f;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .seat-sub { color: #79678a; font-size: 13px; }
+    .hidden { display: none !important; }
+
+    .error {
+      margin: 10px 0 0;
+      color: #b02d64;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nominee-error {
+      margin: 8px 0 0;
+      color: #b02d64;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .secondary {
+      padding: 11px 8px;
+      border: 1px solid #d9c6ed;
+      border-radius: 13px;
+      background: white;
+      color: #583b82;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 8px;
+      border: 1px solid #e5dced;
+      border-radius: 14px;
+      background: white;
+    }
+
+    .map-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .map-wrap .arena-svg,
+    .map-wrap .overview-svg { min-width: 650px; }
+
+    .map-block-bg {
+      fill: #bfe6f5;
+      stroke: #383838;
+      stroke-width: 2;
+    }
+
+    .map-block-bg.has-picked-seat {
+      fill: #eaf8ff;
+      stroke: #8251b5;
+      stroke-width: 3;
+    }
+
+    .map-block-title {
+      fill: #111;
+      font-size: 19px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .map-row-label {
+      fill: #514762;
+      font-size: 8px;
+      text-anchor: end;
+      dominant-baseline: middle;
+    }
+
+    .map-seat-cell {
+      fill: #718ba9;
+      stroke: #e8f4ff;
+      stroke-width: 1;
+    }
+
+    .map-seat-number {
+      fill: white;
+      font-size: 7px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .map-seat-picked .map-seat-cell {
+      fill: #ffcf54;
+      stroke: #fff7c2;
+      stroke-width: 2;
+      filter: url(#seatGlow);
+      animation: seatPulse 1s ease-in-out infinite alternate;
+    }
+
+    .map-seat-picked .map-seat-number {
+      fill: #402350;
+      font-weight: 900;
+    }
+
+    .map-stage {
+      fill: white;
+      stroke: #444;
+      stroke-width: 4;
+    }
+
+    .map-stage-label {
+      fill: #111;
+      font-size: 25px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .map-center-label {
+      fill: #111;
+      font-size: 21px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .stand-sector { stroke: white; stroke-width: 3; }
+    .stand-sector.blue { fill: #47a8df; }
+    .stand-sector.green { fill: #b7df56; }
+    .stand-sector.orange { fill: #f5a12b; }
+
+    .stand-seat {
+      fill: #ffffff66;
+      stroke: #25384a99;
+      stroke-width: .7;
+    }
+
+    .stand-seat.picked {
+      fill: #ffcf54;
+      stroke: white;
+      stroke-width: 1.6;
+      filter: url(#standGlow);
+    }
+
+    .stand-sector.has-picked {
+      stroke: #6d3c98;
+      stroke-width: 5;
+    }
+
+    .stand-label {
+      fill: white;
+      stroke: #a4a4a4;
+      stroke-width: 2;
+    }
+
+    .stand-label-text {
+      fill: #675a24;
+      font-size: 25px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .stand-center {
+      fill: white;
+      stroke: #bbb;
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+
+    .box-area {
+      fill: #fff7dc;
+      stroke: #a87a26;
+      stroke-width: 2;
+    }
+
+    .overview-text {
+      fill: #514762;
+      font-size: 15px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 0;
+      color: #6d5e7a;
+      font-size: 12px;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #a87a26;
+      border-radius: 4px;
+      background: #ffcf54;
+      box-shadow: 0 0 8px #ffd84d;
+    }
+
+    @keyframes seatPulse {
+      from { opacity: .82; }
+      to { opacity: 1; }
+    }
+
+    .history-card { margin-top: 12px; }
+
+    .history-controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .history-list { display: grid; gap: 10px; }
+
+    .history-empty {
+      margin: 0;
+      padding: 12px;
+      color: #776887;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .history-item {
+      padding: 12px;
+      border: 1px solid #e7daf4;
+      border-radius: 14px;
+      background: #fbf8ff;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .history-performance { color: #583b82; font-weight: 900; }
+    .history-time { color: #806e91; font-size: 11px; text-align: right; }
+
+    .history-status {
+      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .history-status.error-status,
+    .history-seat.error-status { color: #b02d64; }
+
+    .history-seats { display: grid; gap: 5px; margin-top: 8px; }
+    .history-seat { color: #50306f; font-size: 13px; line-height: 1.5; }
+
+    .history-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .history-delete {
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: #9a4a72;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .notice {
+      padding: 8px 10px;
+      color: #eee2ff;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 360px) {
+      .card { padding: 16px; }
+      .nominee { grid-template-columns: 1fr 115px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="sparkle">✦ ✧ ✦ ✧ ✦</div>
+      <h1>あけおめ発券<br>シュミレーター</h1>
+      <p class="venue">✨岩倉司くんに会おう✨</p>
+    </header>
+
+    <section class="card">
+      <h2>🌙 公演を選択</h2>
+      <div class="dates" id="dates"></div>
+    </section>
+
+    <section class="card">
+      <h2>💌 名義数を選択</h2>
+      <p class="hint">名義ごとに発券枚数を設定できます。1名義につき最大2枚です。</p>
+      <div class="controls">
+        <label for="nomineeCount">発券する名義数</label>
+        <select id="nomineeCount" aria-label="発券する名義数"></select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎟️ 名義ごとの枚数</h2>
+      <div class="bulk-controls">
+        <label class="hidden" for="bulkAmount">全名義に設定する枚数</label>
+        <select id="bulkAmount" aria-label="全名義に設定する枚数">
+          <option value="" selected>一括設定する枚数</option>
+          <option value="0">全名義を0枚にする</option>
+          <option value="1">全名義を1枚にする</option>
+          <option value="2">全名義を2枚にする</option>
+        </select>
+        <button class="bulk-button" id="bulkApplyButton" type="button">一括適用</button>
+      </div>
+      <p class="bulk-status" id="bulkStatus" role="status" aria-live="polite"></p>
+      <div class="nominee-list" id="nomineeList"></div>
+      <p class="total" id="total">合計 0 枚</p>
+      <p class="error hidden" id="error" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <h2>📊 発券カウンター</h2>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">発券回数</span>
+          <span class="stat-value"><span id="issueCount">0</span><span class="stat-unit"> 回</span></span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">累計発券枚数</span>
+          <span class="stat-value"><span id="issuedTicketCount">0</span><span class="stat-unit"> 枚</span></span>
+        </div>
+      </div>
+      <p class="hint" style="margin:12px 0 0">
+        発券操作を回数に数え、座席をご用意できた枚数のみ加算します。
+      </p>
+    </section>
+
+    <button class="ticket-button" id="issueButton">✨ 発券する ✨</button>
+
+    <section class="card hidden" id="resultsCard">
+      <h2>🌟発券結果🌟</h2>
+      <p class="hint" id="resultSummary"></p>
+      <div id="results"></div>
+
+      <div class="actions">
+        <button class="secondary" id="retryButton">もう一度発券</button>
+        <button class="secondary" id="resetButton">最初から</button>
+      </div>
+
+      <section class="card" style="margin:16px 0 0">
+        <h2>🗺️ 座席表</h2>
+        <p class="hint">アリーナ席を上に、スタンド席を下に表示します。発券された座席は黄色く光ります。</p>
+        <div class="map-wrap" id="seatMap"></div>
+        <p class="map-legend">
+          <span class="legend-swatch"></span>
+          今回発券された座席
+        </p>
+        <p class="hint" style="margin:10px 0 0">
+          座席表はシミュレーター用のイメージ図です。実際の座席配置とは異なる場合があります。
+        </p>
+      </section>
+    </section>
+
+    <section class="card history-card">
+      <h2>🧾 発券履歴</h2>
+      <p class="hint">履歴はこのブラウザに保存されます。</p>
+      <div class="history-controls">
+        <button class="history-button" id="clearHistoryButton" type="button">履歴を全削除</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="notice">
+  ※このサイトは座席発券のシミュレーターです。実際の公演・チケット・座席販売とは関係ありません。
+
+  <div style="margin-top:10px;">
+    参考サイト：
+    <a href="https://destiny-ticket-booth.exact-bison-3097.chatgpt.site/?v=pastel8"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="color:#fff3b3;">
+      発券シミュレーター
+    </a>
+  </div>
+
+  <div>
+    座席情報：
+    <a href="https://www.osaka-johall.com/seat/"
+       target="_blank"
+       rel="noopener noreferrer"
+       style="color:#fff3b3;">
+      大阪城ホール 座席案内
+    </a>
+  </div>
+</footer>
+  </main>
+
+  <script>
+    const seats = [];
+    const seatPairs = [];
+
+    function addRows(block, firstRow, lastRow, ranges, area = "スタンド") {
+      for (let row = firstRow; row <= lastRow; row++) {
+        for (const [from, to] of ranges) {
+          const rowSeats = [];
+
+          for (let number = from; number <= to; number++) {
+            const seat = { area, block, row, number };
+            seats.push(seat);
+            rowSeats.push(seat);
+          }
+
+          for (let i = 0; i < rowSeats.length - 1; i++) {
+            seatPairs.push([rowSeats[i], rowSeats[i + 1]]);
+          }
+        }
+      }
+    }
+
+    // アリーナ
+    addRows("A1", 1, 8, [[1, 10]], "アリーナ");
+    addRows("A2", 1, 8, [[1, 12]], "アリーナ");
+    addRows("A3", 1, 8, [[1, 12]], "アリーナ");
+    addRows("A4", 1, 8, [[1, 10]], "アリーナ");
+    addRows("B1", 1, 9, [[1, 12]], "アリーナ");
+    addRows("B4", 1, 9, [[1, 12]], "アリーナ");
+    addRows("B2", 1, 2, [[1, 12]], "アリーナ");
+    addRows("B2", 3, 4, [[1, 10]], "アリーナ");
+    addRows("B2", 5, 5, [[1, 8]], "アリーナ");
+    addRows("B2", 6, 6, [[1, 7]], "アリーナ");
+    addRows("B2", 7, 9, [[1, 6]], "アリーナ");
+    addRows("B3", 1, 2, [[1, 12]], "アリーナ");
+    addRows("B3", 3, 4, [[3, 12]], "アリーナ");
+    addRows("B3", 5, 5, [[5, 12]], "アリーナ");
+    addRows("B3", 6, 6, [[6, 12]], "アリーナ");
+    addRows("B3", 7, 9, [[7, 12]], "アリーナ");
+    addRows("C1", 1, 15, [[1, 12]], "アリーナ");
+    addRows("C4", 1, 15, [[1, 12]], "アリーナ");
+    addRows("C2", 1, 1, [[1, 2]], "アリーナ");
+    addRows("C2", 2, 2, [[1, 3]], "アリーナ");
+    addRows("C2", 3, 3, [[1, 4]], "アリーナ");
+    addRows("C2", 4, 4, [[1, 5]], "アリーナ");
+    addRows("C2", 5, 5, [[1, 7]], "アリーナ");
+    addRows("C2", 6, 7, [[1, 9]], "アリーナ");
+    addRows("C2", 8, 15, [[1, 12]], "アリーナ");
+    addRows("C3", 1, 1, [[11, 12]], "アリーナ");
+    addRows("C3", 2, 2, [[10, 12]], "アリーナ");
+    addRows("C3", 3, 3, [[9, 12]], "アリーナ");
+    addRows("C3", 4, 4, [[8, 12]], "アリーナ");
+    addRows("C3", 5, 5, [[6, 12]], "アリーナ");
+    addRows("C3", 6, 7, [[3, 12]], "アリーナ");
+    addRows("C3", 8, 15, [[1, 12]], "アリーナ");
+
+    for (const block of ["D1", "D2", "D3", "D4"]) {
+      addRows(block, 1, 12, [[1, 12]], "アリーナ");
+    }
+
+    // スタンド B・C・D・E・F・I・M
+    for (const block of ["B", "C", "D", "E", "F", "I", "M"]) {
+      addRows(block, 1, 2, [[1, 6], [7, 12], [13, 18]]);
+      addRows(block, 3, 5, [[1, 7], [8, 14], [15, 21]]);
+      addRows(block, 6, 8, [[1, 8], [9, 16], [17, 24]]);
+      addRows(block, 9, 11, [[1, 9], [10, 18], [19, 27]]);
+      addRows(block, 12, 12, [[1, 10], [11, 20], [21, 30]]);
+      addRows(block, 13, 15, [[1, 11], [25, 35]]);
+      addRows(block, 16, 16, [[1, 12], [25, 36]]);
+      addRows(block, 17, 22, [[1, 12], [13, 24], [25, 36]]);
+    }
+
+    // スタンド A
+    addRows("A", 1, 2, [[25, 33], [34, 39]]);
+    addRows("A", 3, 5, [[25, 34], [35, 41]]);
+    addRows("A", 6, 8, [[25, 34], [35, 42]]);
+    addRows("A", 9, 11, [[25, 34], [35, 44]]);
+    addRows("A", 12, 12, [[25, 34], [35, 45]]);
+    addRows("A", 13, 15, [[1, 12], [13, 24], [37, 47]]);
+    addRows("A", 16, 17, [[1, 12], [13, 24], [37, 48]]);
+    addRows("A", 18, 20, [[1, 12], [13, 24], [25, 36], [37, 48]]);
+    addRows("A", 21, 22, [[25, 36], [37, 48]]);
+
+    // スタンド N・G・H
+    for (const block of ["N", "G", "H"]) {
+      addRows(block, 1, 2, [[1, 6], [7, 15], [16, 27], [28, 39]]);
+      addRows(block, 3, 5, [[1, 7], [8, 17], [18, 29], [30, 41]]);
+      addRows(block, 6, 8, [[1, 8], [9, 18], [19, 30], [31, 42]]);
+      addRows(block, 9, 11, [[1, 9], [10, 20], [21, 32], [33, 44]]);
+      addRows(block, 12, 12, [[1, 10], [11, 21], [22, 33], [34, 45]]);
+      addRows(block, 13, 15, [[1, 11], [25, 36], [37, 48]]);
+      addRows(block, 16, 16, [[1, 12], [25, 36], [37, 48]]);
+      addRows(block, 17, 20, [[1, 12], [13, 24], [25, 36], [37, 48]]);
+    }
+
+    addRows("N", 21, 22, [[1, 24], [25, 36]]);
+    addRows("G", 21, 22, [[1, 12], [13, 24]]);
+    addRows("H", 21, 22, [[25, 36], [37, 48]]);
+
+    // BOX席
+    addRows("BOX", 1, 3, [[1, 8], [9, 20], [21, 28]], "BOX席");
+
+    const performances = ["1/3", "1/4 昼", "1/4 夜", "1/5 昼", "1/5 夜"];
+    const STORAGE_KEY = "akeome-ticket-simulator-stats-v1";
+    const HISTORY_KEY = "akeome-ticket-simulator-history-v1";
+
+    // 発券対象の名義1つにつき1%の確率でエラーになります。
+    const RANDOM_ERROR_RATE_PER_NOMINEE = 0.01;
+
+    const datesElement = document.getElementById("dates");
+    const countElement = document.getElementById("nomineeCount");
+    const nomineeList = document.getElementById("nomineeList");
+    const totalElement = document.getElementById("total");
+    const errorElement = document.getElementById("error");
+    const issueButton = document.getElementById("issueButton");
+    const resultsCard = document.getElementById("resultsCard");
+    const resultsElement = document.getElementById("results");
+    const resultSummary = document.getElementById("resultSummary");
+    const issueCountElement = document.getElementById("issueCount");
+    const issuedTicketCountElement =
+      document.getElementById("issuedTicketCount");
+    const seatMapElement = document.getElementById("seatMap");
+    const historyListElement = document.getElementById("historyList");
+    const bulkAmountElement = document.getElementById("bulkAmount");
+    const bulkApplyButton = document.getElementById("bulkApplyButton");
+    const bulkStatusElement = document.getElementById("bulkStatus");
+
+    let selectedPerformance = performances[0];
+    let issued = false;
+    let stats = loadStats();
+    let history = loadHistory();
+
+    function loadStats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return {
+          issues: Number.isFinite(saved?.issues) ? saved.issues : 0,
+          tickets: Number.isFinite(saved?.tickets) ? saved.tickets : 0
+        };
+      } catch {
+        return { issues: 0, tickets: 0 };
+      }
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch {
+        // 保存領域が使えない場合もシミュレーターの動作は続けます。
+      }
+      renderStats();
+    }
+
+    function renderStats() {
+      issueCountElement.textContent = stats.issues;
+      issuedTicketCountElement.textContent = stats.tickets;
+    }
+
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      } catch {
+        // 保存領域が使えない場合も画面上では履歴を表示します。
+      }
+      renderHistory();
+    }
+
+    function formatHistoryTime(timestamp) {
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return "";
+
+      return new Intl.DateTimeFormat("ja-JP", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(date);
+    }
+
+    function addHistoryRecord(record) {
+      history.push({
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        timestamp: new Date().toISOString(),
+        ...record
+      });
+      saveHistory();
+    }
+
+    function renderHistory() {
+      historyListElement.innerHTML = "";
+
+      if (history.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "history-empty";
+        empty.textContent = "発券履歴はありません";
+        historyListElement.appendChild(empty);
+        return;
+      }
+
+      [...history].reverse().forEach(item => {
+        const record = document.createElement("article");
+        record.className = "history-item";
+
+        const head = document.createElement("div");
+        head.className = "history-head";
+
+        const performance = document.createElement("div");
+        performance.className = "history-performance";
+        performance.textContent = `${item.performance || "公演不明"}公演`;
+
+        const time = document.createElement("div");
+        time.className = "history-time";
+        time.textContent = formatHistoryTime(item.timestamp);
+
+        head.append(performance, time);
+        record.appendChild(head);
+
+        const status = document.createElement("div");
+        status.className = "history-status";
+
+        if (item.error) {
+          status.classList.add("error-status");
+          status.textContent = "ランダムエラー（座席割り当てなし）";
+        } else {
+          const errorCount = Array.isArray(item.entries)
+            ? item.entries.filter(entry => entry.error).length
+            : 0;
+          status.textContent = errorCount > 0
+            ? `成功：${Number(item.ticketCount) || 0}枚 / エラー：${errorCount}名義`
+            : `成功：${Number(item.ticketCount) || 0}枚`;
+        }
+
+        record.appendChild(status);
+
+        if (Array.isArray(item.entries) && item.entries.length > 0) {
+          const seatList = document.createElement("div");
+          seatList.className = "history-seats";
+
+          item.entries.forEach(entry => {
+            const seatLine = document.createElement("div");
+            seatLine.className = "history-seat";
+
+            if (entry.error) {
+              seatLine.classList.add("error-status");
+              seatLine.textContent =
+                `名義 ${entry.nominee}: 座席をご用意できませんでした`;
+            } else {
+              seatLine.textContent =
+                `名義 ${entry.nominee}: ${(entry.seats || []).join(" / ")}`;
+            }
+
+            seatList.appendChild(seatLine);
+          });
+
+          record.appendChild(seatList);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "history-delete";
+        deleteButton.textContent = "この履歴を削除";
+        deleteButton.addEventListener("click", () => {
+          history = history.filter(historyItem => historyItem.id !== item.id);
+          saveHistory();
+        });
+
+        actions.appendChild(deleteButton);
+        record.appendChild(actions);
+        historyListElement.appendChild(record);
+      });
+    }
+
+    performances.forEach((performance, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "date-button" + (index === 0 ? " selected" : "");
+      button.textContent = performance;
+
+      button.addEventListener("click", () => {
+        selectedPerformance = performance;
+        document.querySelectorAll(".date-button").forEach(item => {
+          item.classList.toggle("selected", item === button);
+        });
+      });
+
+      datesElement.appendChild(button);
+    });
+
+    for (let i = 1; i <= 20; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = `${i} 名義`;
+      countElement.appendChild(option);
+    }
+
+    function randomIndex(max) {
+      return Math.floor(Math.random() * max);
+    }
+
+    function shuffle(items) {
+      const result = [...items];
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+
+      return result;
+    }
+
+    function seatKey(seat) {
+      return `${seat.area}|${seat.block}|${seat.row}|${seat.number}`;
+    }
+
+    function locationKey(seat) {
+      return `${seat.area}|${seat.block}`;
+    }
+
+    function formatSeat(seat) {
+      if (seat.area === "BOX席") {
+        return `BOX席 ${seat.row}列 ${seat.number}番`;
+      }
+      return `${seat.area} ${seat.block}ブロック ${seat.row}列 ${seat.number}番`;
+    }
+
+    function updateTotal() {
+      const total = [...nomineeList.querySelectorAll("select")]
+        .reduce((sum, select) => sum + Number(select.value), 0);
+      totalElement.textContent = `合計 ${total} 枚`;
+    }
+
+    function updateNominees() {
+      const count = Number(countElement.value);
+      nomineeList.innerHTML = "";
+      bulkStatusElement.textContent = "";
+
+      for (let i = 1; i <= count; i++) {
+        const row = document.createElement("div");
+        row.className = "nominee";
+
+        const label = document.createElement("label");
+        label.textContent = `名義 ${i}`;
+
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `名義 ${i} の発券枚数`);
+        select.dataset.nominee = i;
+
+        for (let amount = 0; amount <= 2; amount++) {
+          const option = document.createElement("option");
+          option.value = amount;
+          option.textContent = `${amount} 枚`;
+          select.appendChild(option);
+        }
+
+        select.addEventListener("change", updateTotal);
+        row.append(label, select);
+        nomineeList.appendChild(row);
+      }
+
+      updateTotal();
+    }
+
+    bulkApplyButton.addEventListener("click", () => {
+      const amount = bulkAmountElement.value;
+
+      if (amount === "") {
+        bulkStatusElement.textContent = "一括設定する枚数を選んでください。";
+        return;
+      }
+
+      const nomineeSelects = nomineeList.querySelectorAll("select");
+      nomineeSelects.forEach(select => {
+        select.value = amount;
+      });
+
+      updateTotal();
+      bulkStatusElement.textContent =
+        `全${nomineeSelects.length}名義を${amount}枚に設定しました。`;
+    });
+
+    function chooseFromUniformBlock(groups) {
+      const groupsByBlock = new Map();
+
+      for (const group of groups) {
+        const blockKey = locationKey(group[0]);
+        if (!groupsByBlock.has(blockKey)) groupsByBlock.set(blockKey, []);
+        groupsByBlock.get(blockKey).push(group);
+      }
+
+      const eligibleBlocks = [...groupsByBlock.values()];
+      if (eligibleBlocks.length === 0) return null;
+
+      const selectedBlock = eligibleBlocks[randomIndex(eligibleBlocks.length)];
+      return selectedBlock[randomIndex(selectedBlock.length)];
+    }
+
+    function renderArenaMap(assignedSeats) {
+      const blockPositions = [
+        { id: "A1", x: 15, y: 135 }, { id: "A2", x: 275, y: 135 },
+        { id: "A3", x: 535, y: 135 }, { id: "A4", x: 795, y: 135 },
+        { id: "B1", x: 15, y: 395 }, { id: "B2", x: 275, y: 395 },
+        { id: "B3", x: 535, y: 395 }, { id: "B4", x: 795, y: 395 },
+        { id: "C1", x: 15, y: 745 }, { id: "C2", x: 275, y: 745 },
+        { id: "C3", x: 535, y: 745 }, { id: "C4", x: 795, y: 745 },
+        { id: "D1", x: 15, y: 1005 }, { id: "D2", x: 275, y: 1005 },
+        { id: "D3", x: 535, y: 1005 }, { id: "D4", x: 795, y: 1005 }
+      ];
+
+      const pickedKeys = new Set(
+        assignedSeats
+          .filter(seat => seat.area === "アリーナ")
+          .map(seatKey)
+      );
+
+      const arenaSeats = seats.filter(seat => seat.area === "アリーナ");
+
+      const blockMarkup = blockPositions.map(position => {
+        const blockSeats = arenaSeats
+          .filter(seat => seat.block === position.id)
+          .sort((a, b) => a.row - b.row || a.number - b.number);
+
+        if (blockSeats.length === 0) return "";
+
+        const hasPicked = blockSeats.some(seat => pickedKeys.has(seatKey(seat)));
+        const maxRow = Math.max(...blockSeats.map(seat => seat.row));
+
+        const rowLabels = Array.from({ length: maxRow }, (_, index) => {
+          const row = index + 1;
+          const y = position.y + 48 + (row - 1) * 12.5;
+          return `<text class="map-row-label" x="${position.x + 22}" y="${y}">${row}</text>`;
+        }).join("");
+
+        const seatMarkup = blockSeats.map(seat => {
+          const picked = pickedKeys.has(seatKey(seat));
+          const cellX = position.x + 27 + (seat.number - 1) * 17;
+          const cellY = position.y + 43 + (seat.row - 1) * 12.5;
+          const label = `${position.id}ブロック ${seat.row}列 ${seat.number}番`;
+
+          return `
+            <g class="${picked ? "map-seat-picked" : ""}" aria-label="${label}">
+              <title>${label}</title>
+              <rect class="map-seat-cell" x="${cellX}" y="${cellY}"
+                width="15" height="10" rx="2"></rect>
+              <text class="map-seat-number" x="${cellX + 7.5}"
+                y="${cellY + 5.3}">${seat.number}</text>
+            </g>
+          `;
+        }).join("");
+
+        return `
+          <g>
+            <rect class="map-block-bg${hasPicked ? " has-picked-seat" : ""}"
+              x="${position.x}" y="${position.y}" width="250" height="235" rx="4"></rect>
+            <text class="map-block-title" x="${position.x + 125}"
+              y="${position.y + 25}">${position.id}</text>
+            ${rowLabels}
+            ${seatMarkup}
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <svg class="arena-svg" viewBox="0 0 1060 1380" role="img"
+          aria-label="アリーナ座席表。発券された座席は黄色く光ります。">
+          <defs>
+            <filter id="seatGlow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+              <feFlood flood-color="#ffd84d" flood-opacity="1"></feFlood>
+              <feComposite in2="blur" operator="in"></feComposite>
+              <feMerge>
+                <feMergeNode></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+              </feMerge>
+            </filter>
+          </defs>
+          <rect class="map-stage" x="290" y="18" width="480" height="85" rx="4"></rect>
+          <text class="map-stage-label" x="530" y="70">メインステージ</text>
+          ${blockMarkup}
+          <rect class="map-stage" x="8" y="665" width="1044" height="58" rx="4"></rect>
+          <circle cx="530" cy="694" r="44" fill="#fff" stroke="#444" stroke-width="4"></circle>
+          <text class="map-center-label" x="530" y="701">センステ</text>
+          <rect class="map-stage" x="300" y="1280" width="460" height="68" rx="4"></rect>
+          <text class="map-stage-label" x="530" y="1324">バクステ</text>
+        </svg>
+      `;
+    }
+
+    function pointOnEllipse(cx, cy, rx, ry, angle) {
+      const radians = angle * Math.PI / 180;
+      return {
+        x: cx + rx * Math.cos(radians),
+        y: cy + ry * Math.sin(radians)
+      };
+    }
+
+    function sectorPath(cx, cy, outerRx, outerRy, innerRx, innerRy, start, end) {
+      const points = [];
+      const steps = Math.max(8, Math.ceil((end - start) / 3));
+
+      for (let i = 0; i <= steps; i++) {
+        const angle = start + (end - start) * i / steps;
+        points.push(pointOnEllipse(cx, cy, outerRx, outerRy, angle));
+      }
+
+      for (let i = steps; i >= 0; i--) {
+        const angle = start + (end - start) * i / steps;
+        points.push(pointOnEllipse(cx, cy, innerRx, innerRy, angle));
+      }
+
+      return points.map((point, index) =>
+        `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`
+      ).join(" ") + " Z";
+    }
+
+    function renderStandOverview(assignedSeats) {
+      const order = [
+        "G", "F", "E", "D", "C", "B", "A",
+        "N", "M", "L", "K", "J", "I", "H"
+      ];
+
+      const pickedKeys = new Set(
+        assignedSeats
+          .filter(seat => seat.area === "スタンド" || seat.area === "BOX席")
+          .map(seatKey)
+      );
+
+      const cx = 400;
+      const cy = 270;
+      const outerRx = 375;
+      const outerRy = 245;
+      const innerRx = 205;
+      const innerRy = 112;
+      const step = 360 / order.length;
+      const startAngle = -90 - step / 2;
+
+      const sectors = order.map((block, index) => {
+        const start = startAngle + index * step;
+        const end = start + step;
+        const centerAngle = (start + end) / 2;
+        const blockSeats = seats
+          .filter(seat => seat.area === "スタンド" && seat.block === block)
+          .sort((a, b) => a.row - b.row || a.number - b.number);
+
+        const pickedInBlock = blockSeats.filter(seat =>
+          pickedKeys.has(seatKey(seat))
+        );
+        const maxRow = Math.max(1, ...blockSeats.map(seat => seat.row));
+        const maxNumber = Math.max(1, ...blockSeats.map(seat => seat.number));
+
+        const color = ["G", "F", "E", "D", "C"].includes(block)
+          ? "green"
+          : ["A", "B", "M", "N"].includes(block)
+            ? "orange"
+            : "blue";
+
+        const seatMarkup = blockSeats.map(seat => {
+          const rowProgress = maxRow <= 1 ? 0 : (seat.row - 1) / (maxRow - 1);
+          const numberProgress = maxNumber <= 1 ? .5 : (seat.number - 1) / (maxNumber - 1);
+          const radial = .08 + rowProgress * .84;
+          const angle = start + step * (.08 + numberProgress * .84);
+          const point = pointOnEllipse(
+            cx,
+            cy,
+            innerRx + (outerRx - innerRx) * radial,
+            innerRy + (outerRy - innerRy) * radial,
+            angle
+          );
+          const picked = pickedKeys.has(seatKey(seat));
+          const label = `${block}ブロック ${seat.row}列 ${seat.number}番`;
+
+          return `
+            <rect
+              class="stand-seat${picked ? " picked" : ""}"
+              x="${(point.x - 2.2).toFixed(1)}"
+              y="${(point.y - 1.7).toFixed(1)}"
+              width="4.4"
+              height="3.4"
+              rx="0.8"
+              transform="rotate(${(angle + 90).toFixed(1)} ${point.x.toFixed(1)} ${point.y.toFixed(1)})">
+              <title>${label}</title>
+            </rect>
+          `;
+        }).join("");
+
+        const labelPoint = pointOnEllipse(cx, cy, 286, 177, centerAngle);
+
+        return `
+          <g>
+            <path
+              class="stand-sector ${color}${pickedInBlock.length ? " has-picked" : ""}"
+              d="${sectorPath(cx, cy, outerRx, outerRy, innerRx, innerRy, start, end)}">
+              <title>${block}ブロック</title>
+            </path>
+            ${seatMarkup}
+            <circle class="stand-label"
+              cx="${labelPoint.x.toFixed(1)}"
+              cy="${labelPoint.y.toFixed(1)}"
+              r="23"></circle>
+            <text class="stand-label-text"
+              x="${labelPoint.x.toFixed(1)}"
+              y="${labelPoint.y.toFixed(1)}">${block}</text>
+          </g>
+        `;
+      }).join("");
+
+      const boxSeats = seats.filter(seat => seat.area === "BOX席");
+      const boxSeatMarkup = boxSeats.map(seat => {
+        const picked = pickedKeys.has(seatKey(seat));
+        const x = 345 + ((seat.number - 1) % 28) * 4;
+        const y = 365 + (seat.row - 1) * 10;
+        const label = `BOX席 ${seat.row}列 ${seat.number}番`;
+
+        return `
+          <rect class="stand-seat${picked ? " picked" : ""}"
+            x="${x}" y="${y}" width="3.2" height="5" rx="0.8">
+            <title>${label}</title>
+          </rect>
+        `;
+      }).join("");
+
+      return `
+        <svg class="overview-svg" viewBox="0 0 800 540" role="img"
+          aria-label="スタンド座席全体図。発券された座席は黄色く表示されます。">
+          <defs>
+            <filter id="standGlow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+              <feMerge>
+                <feMergeNode in="blur"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <path
+            d="${sectorPath(cx, cy, outerRx, outerRy, innerRx, innerRy, -90, 270)}"
+            fill="#fff"
+            stroke="#aaa"
+            stroke-width="2"></path>
+
+          ${sectors}
+
+          <ellipse class="stand-center"
+            cx="${cx}" cy="${cy}"
+            rx="${innerRx - 8}" ry="${innerRy - 7}"></ellipse>
+          <text class="overview-text" x="${cx}" y="${cy + 5}">アリーナ席</text>
+
+          <rect class="box-area" x="325" y="340" width="150" height="56" rx="8"></rect>
+          <text class="overview-text" x="400" y="359">BOX席</text>
+          ${boxSeatMarkup}
+
+          <text class="overview-text" x="400" y="28">メインステージ側</text>
+          <text class="overview-text" x="400" y="525">バクステ側</text>
+        </svg>
+      `;
+    }
+
+    function renderSeatMap(assignedSeats) {
+      // アリーナを先に、スタンド全体図をその下に表示します。
+      seatMapElement.innerHTML =
+        renderArenaMap(assignedSeats) +
+        renderStandOverview(assignedSeats);
+    }
+
+    function chooseAssignments(successfulEntries) {
+      const availableKeys = new Set(seats.map(seatKey));
+      const assignments = new Map();
+      const pairRequests = [];
+      const singleRequests = [];
+
+      successfulEntries.forEach(entry => {
+        if (entry.amount === 2) pairRequests.push(entry.index);
+        if (entry.amount === 1) singleRequests.push(entry.index);
+      });
+
+      for (const index of shuffle(pairRequests)) {
+        const availablePairs = seatPairs.filter(([first, second]) =>
+          availableKeys.has(seatKey(first)) &&
+          availableKeys.has(seatKey(second))
+        );
+        const pair = chooseFromUniformBlock(availablePairs);
+
+        if (!pair) return null;
+
+        assignments.set(index, pair);
+        availableKeys.delete(seatKey(pair[0]));
+        availableKeys.delete(seatKey(pair[1]));
+      }
+
+      for (const index of shuffle(singleRequests)) {
+        const availableSingles = seats
+          .filter(seat => availableKeys.has(seatKey(seat)))
+          .map(seat => [seat]);
+        const single = chooseFromUniformBlock(availableSingles);
+
+        if (!single) return null;
+
+        assignments.set(index, [single[0]]);
+        availableKeys.delete(seatKey(single[0]));
+      }
+
+      return assignments;
+    }
+
+    function issueTickets() {
+      errorElement.classList.add("hidden");
+      errorElement.textContent = "";
+
+      if (issued) {
+        errorElement.textContent =
+          "すでに発券済みです。「もう一度発券」を押してください。";
+        errorElement.classList.remove("hidden");
+        return;
+      }
+
+      const entries = [...nomineeList.querySelectorAll("select")];
+      const activeEntries = entries
+        .map((select, index) => ({
+          index,
+          amount: Number(select.value)
+        }))
+        .filter(entry => entry.amount > 0);
+
+      const total = activeEntries.reduce((sum, entry) => sum + entry.amount, 0);
+
+      if (total === 0) {
+        errorElement.textContent = "発券枚数を1枚以上選んでください。";
+        errorElement.classList.remove("hidden");
+        return;
+      }
+
+      if (total > seats.length) {
+        errorElement.textContent = "選択枚数が座席数を超えています。";
+        errorElement.classList.remove("hidden");
+        return;
+      }
+
+      // 発券対象の名義ごとに1%でエラーを抽選します。
+      const errorNominees = new Set(
+        activeEntries
+          .filter(() => Math.random() < RANDOM_ERROR_RATE_PER_NOMINEE)
+          .map(entry => entry.index)
+      );
+
+      const successfulEntries = activeEntries.filter(
+        entry => !errorNominees.has(entry.index)
+      );
+
+      const successfulTotal = successfulEntries.reduce(
+        (sum, entry) => sum + entry.amount,
+        0
+      );
+
+      const assignments = chooseAssignments(successfulEntries);
+
+      if (!assignments) {
+        errorElement.textContent =
+          "座席を割り当てられませんでした。枚数を調整してください。";
+        errorElement.classList.remove("hidden");
+        return;
+      }
+
+      stats.issues += 1;
+      stats.tickets += successfulTotal;
+      saveStats();
+
+      resultsElement.innerHTML = "";
+
+      activeEntries.forEach(entry => {
+        const ticket = document.createElement("article");
+        ticket.className = "result-ticket";
+
+        const top = document.createElement("div");
+        top.className = "ticket-top";
+        top.textContent =
+          `あけおめ発券シュミレーター　｜　${selectedPerformance}`;
+
+        const name = document.createElement("strong");
+        name.textContent = `名義 ${entry.index + 1}`;
+        ticket.append(top, name);
+
+        if (errorNominees.has(entry.index)) {
+          const message = document.createElement("p");
+          message.className = "nominee-error";
+          message.textContent = "座席をご用意できませんでした。";
+          ticket.appendChild(message);
+        } else {
+          for (const seat of assignments.get(entry.index) || []) {
+            const seatText = document.createElement("span");
+            seatText.className = "seat";
+            seatText.textContent = formatSeat(seat);
+
+            const venue = document.createElement("span");
+            venue.className = "seat-sub";
+            venue.textContent = "大阪城ホール";
+
+            ticket.append(seatText, venue);
+          }
+        }
+
+        resultsElement.appendChild(ticket);
+      });
+
+      const assignedSeats = [...assignments.values()].flat();
+
+      const historyEntries = activeEntries.map(entry => {
+        if (errorNominees.has(entry.index)) {
+          return {
+            nominee: entry.index + 1,
+            error: true,
+            seats: []
+          };
+        }
+
+        return {
+          nominee: entry.index + 1,
+          error: false,
+          seats: (assignments.get(entry.index) || []).map(formatSeat)
+        };
+      });
+
+      addHistoryRecord({
+        performance: selectedPerformance,
+        ticketCount: successfulTotal,
+        error: false,
+        entries: historyEntries
+      });
+
+      renderSeatMap(assignedSeats);
+
+      const errorCount = errorNominees.size;
+      resultSummary.textContent = errorCount > 0
+        ? `${selectedPerformance}公演・成功 ${successfulTotal} 枚、${errorCount}名義は座席をご用意できませんでした。`
+        : `${selectedPerformance}公演・今回 ${successfulTotal} 枚を発券しました。`;
+
+      resultsCard.classList.remove("hidden");
+      resultsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      issued = true;
+      issueButton.disabled = true;
+    }
+
+    function retry() {
+      issued = false;
+      issueButton.disabled = false;
+      resultsCard.classList.add("hidden");
+      resultsElement.innerHTML = "";
+      seatMapElement.innerHTML = "";
+      errorElement.classList.add("hidden");
+      errorElement.textContent = "";
+
+      requestAnimationFrame(() => {
+        issueButton.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      });
+    }
+
+    function resetAll() {
+      issued = false;
+      issueButton.disabled = false;
+      resultsCard.classList.add("hidden");
+      resultsElement.innerHTML = "";
+      seatMapElement.innerHTML = "";
+      errorElement.classList.add("hidden");
+      errorElement.textContent = "";
+
+      countElement.value = "1";
+      selectedPerformance = performances[0];
+
+      document.querySelectorAll(".date-button").forEach((button, index) => {
+        button.classList.toggle("selected", index === 0);
+      });
+
+      updateNominees();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    countElement.addEventListener("change", updateNominees);
+    issueButton.addEventListener("click", issueTickets);
+    document.getElementById("retryButton").addEventListener("click", retry);
+    document.getElementById("resetButton").addEventListener("click", resetAll);
+
+    document.getElementById("clearHistoryButton").addEventListener("click", () => {
+      if (!window.confirm("発券履歴をすべて削除しますか？")) return;
+      history = [];
+      saveHistory();
+    });
+
+    updateNominees();
+    renderStats();
+    renderHistory();
+  </script>
+</body>
