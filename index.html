@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
@@ -14,21 +14,21 @@
 
     * { box-sizing: border-box; }
 
-     body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 18px 12px 40px;
-  color: var(--ink);
-  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
-    "Yu Gothic", Meiryo, sans-serif;
-  background:
-    radial-gradient(circle at 15% 10%, #6753a8 0 2px, transparent 3px),
-    radial-gradient(circle at 86% 22%, #ffe69b 0 2px, transparent 3px),
-    radial-gradient(circle at 32% 38%, #fff 0 1px, transparent 2px),
-    radial-gradient(circle at 75% 65%, #fff 0 1px, transparent 2px),
-    linear-gradient(160deg, #17132f, #38235d 55%, #65437c);
-  background-size: 90px 90px, 130px 130px, 70px 70px, 110px 110px, auto;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px 12px 40px;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+        "Yu Gothic", Meiryo, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, #6753a8 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 22%, #ffe69b 0 2px, transparent 3px),
+        radial-gradient(circle at 32% 38%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 75% 65%, #fff 0 1px, transparent 2px),
+        linear-gradient(160deg, #17132f, #38235d 55%, #65437c);
+      background-size: 90px 90px, 130px 130px, 70px 70px, 110px 110px, auto;
+    }
 
     button, select { font: inherit; }
     .app { width: min(100%, 560px); margin: 0 auto; }
@@ -142,6 +142,7 @@
 
     .nominee label { font-size: 14px; font-weight: 700; }
     .nominee select { padding: 8px; }
+    .nominee .seat-type { grid-column: 1 / -1; }
 
     .total {
       margin: 13px 0 0;
@@ -538,7 +539,8 @@
     </section>
 
     <section class="card">
-      <h2>🎟️ 名義ごとの枚数</h2>
+      <h2>🎟️ 名義ごとの枚数・席種</h2>
+      <p class="hint">名義ごとに席種と発券枚数を選べます。</p>
       <div class="bulk-controls">
         <label class="hidden" for="bulkAmount">全名義に設定する枚数</label>
         <select id="bulkAmount" aria-label="全名義に設定する枚数">
@@ -608,28 +610,28 @@
     </section>
 
     <footer class="notice">
-  ※このサイトは座席発券のシミュレーターです。実際の公演・チケット・座席販売とは関係ありません。
+      ※このサイトは座席発券のシミュレーターです。実際の公演・チケット・座席販売とは関係ありません。
 
-  <div style="margin-top:10px;">
-    参考サイト：
-    <a href="https://destiny-ticket-booth.exact-bison-3097.chatgpt.site/?v=pastel8"
-       target="_blank"
-       rel="noopener noreferrer"
-       style="color:#fff3b3;">
-      発券シミュレーター
-    </a>
-  </div>
+      <div style="margin-top:10px;">
+        参考サイト：
+        <a href="https://destiny-ticket-booth.exact-bison-3097.chatgpt.site/?v=pastel8"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="color:#fff3b3;">
+          発券シミュレーター
+        </a>
+      </div>
 
-  <div>
-    座席情報：
-    <a href="https://www.osaka-johall.com/seat/"
-       target="_blank"
-       rel="noopener noreferrer"
-       style="color:#fff3b3;">
-      大阪城ホール 座席案内
-    </a>
-  </div>
-</footer>
+      <div>
+        座席情報：
+        <a href="https://www.osaka-johall.com/seat/"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="color:#fff3b3;">
+          大阪城ホール 座席案内
+        </a>
+      </div>
+    </footer>
   </main>
 
   <script>
@@ -692,8 +694,8 @@
       addRows(block, 1, 12, [[1, 12]], "アリーナ");
     }
 
-    // スタンド B・C・D・E・F・I・M
-    for (const block of ["B", "C", "D", "E", "F", "I", "M"]) {
+    // スタンド B・C・D・E・F
+    for (const block of ["B", "C", "D", "E", "F"]) {
       addRows(block, 1, 2, [[1, 6], [7, 12], [13, 18]]);
       addRows(block, 3, 5, [[1, 7], [8, 14], [15, 21]]);
       addRows(block, 6, 8, [[1, 8], [9, 16], [17, 24]]);
@@ -702,6 +704,20 @@
       addRows(block, 13, 15, [[1, 11], [25, 35]]);
       addRows(block, 16, 16, [[1, 12], [25, 36]]);
       addRows(block, 17, 22, [[1, 12], [13, 24], [25, 36]]);
+    }
+
+    // 制作開放席：スタンド I・M
+    // 通路・削れ席は座席データに含めない
+    for (const block of ["I", "M"]) {
+      addRows(block, 1, 2, [[1, 6], [7, 12]]);
+      addRows(block, 3, 5, [[1, 7], [8, 14]]);
+      addRows(block, 6, 8, [[1, 8], [9, 16]]);
+      addRows(block, 9, 11, [[1, 9], [10, 18]]);
+      addRows(block, 12, 12, [[1, 10], [11, 20]]);
+      // 12列と13列の間はスタトロ通路
+      addRows(block, 13, 15, [[1, 11]]);
+      addRows(block, 16, 16, [[1, 12]]);
+      addRows(block, 17, 22, [[1, 12], [13, 24]]);
     }
 
     // スタンド A
@@ -737,6 +753,12 @@
     const performances = ["1/3", "1/4 昼", "1/4 夜", "1/5 昼", "1/5 夜"];
     const STORAGE_KEY = "akeome-ticket-simulator-stats-v1";
     const HISTORY_KEY = "akeome-ticket-simulator-history-v1";
+
+    const SEAT_TYPE_LABELS = {
+      initial: "初期当選",
+      production: "制作開放席",
+      chaku: "着ブロ指定席"
+    };
 
     // 発券対象の名義1つにつき1%の確率でエラーになります。
     const RANDOM_ERROR_RATE_PER_NOMINEE = 0.01;
@@ -884,13 +906,17 @@
             const seatLine = document.createElement("div");
             seatLine.className = "history-seat";
 
+            const seatTypeText = SEAT_TYPE_LABELS[entry.seatType]
+              ? `【${SEAT_TYPE_LABELS[entry.seatType]}】`
+              : "";
+
             if (entry.error) {
               seatLine.classList.add("error-status");
               seatLine.textContent =
-                `名義 ${entry.nominee}: 座席をご用意できませんでした`;
+                `名義 ${entry.nominee} ${seatTypeText}: 座席をご用意できませんでした`;
             } else {
               seatLine.textContent =
-                `名義 ${entry.nominee}: ${(entry.seats || []).join(" / ")}`;
+                `名義 ${entry.nominee} ${seatTypeText}: ${(entry.seats || []).join(" / ")}`;
             }
 
             seatList.appendChild(seatLine);
@@ -971,7 +997,7 @@
     }
 
     function updateTotal() {
-      const total = [...nomineeList.querySelectorAll("select")]
+      const total = [...nomineeList.querySelectorAll("select[data-amount]")]
         .reduce((sum, select) => sum + Number(select.value), 0);
       totalElement.textContent = `合計 ${total} 枚`;
     }
@@ -988,19 +1014,31 @@
         const label = document.createElement("label");
         label.textContent = `名義 ${i}`;
 
-        const select = document.createElement("select");
-        select.setAttribute("aria-label", `名義 ${i} の発券枚数`);
-        select.dataset.nominee = i;
+        const amountSelect = document.createElement("select");
+        amountSelect.dataset.amount = "true";
+        amountSelect.setAttribute("aria-label", `名義 ${i} の発券枚数`);
 
         for (let amount = 0; amount <= 2; amount++) {
           const option = document.createElement("option");
           option.value = amount;
           option.textContent = `${amount} 枚`;
-          select.appendChild(option);
+          amountSelect.appendChild(option);
         }
 
-        select.addEventListener("change", updateTotal);
-        row.append(label, select);
+        const seatTypeSelect = document.createElement("select");
+        seatTypeSelect.className = "seat-type";
+        seatTypeSelect.dataset.seatType = "true";
+        seatTypeSelect.setAttribute("aria-label", `名義 ${i} の席種`);
+
+        for (const [value, text] of Object.entries(SEAT_TYPE_LABELS)) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = text;
+          seatTypeSelect.appendChild(option);
+        }
+
+        amountSelect.addEventListener("change", updateTotal);
+        row.append(label, amountSelect, seatTypeSelect);
         nomineeList.appendChild(row);
       }
 
@@ -1015,7 +1053,9 @@
         return;
       }
 
-      const nomineeSelects = nomineeList.querySelectorAll("select");
+      const nomineeSelects =
+        nomineeList.querySelectorAll("select[data-amount]");
+
       nomineeSelects.forEach(select => {
         select.value = amount;
       });
@@ -1202,9 +1242,11 @@
 
         const seatMarkup = blockSeats.map(seat => {
           const rowProgress = maxRow <= 1 ? 0 : (seat.row - 1) / (maxRow - 1);
-          const numberProgress = maxNumber <= 1 ? .5 : (seat.number - 1) / (maxNumber - 1);
-          const radial = .08 + rowProgress * .84;
-          const angle = start + step * (.08 + numberProgress * .84);
+          const numberProgress = maxNumber <= 1
+            ? .5
+            : (seat.number - 1) / (maxNumber - 1);
+          const radial = .04 + rowProgress * .92;
+          const angle = start + step * (.04 + numberProgress * .92);
           const point = pointOnEllipse(
             cx,
             cy,
@@ -1229,7 +1271,7 @@
           `;
         }).join("");
 
-        const labelPoint = pointOnEllipse(cx, cy, 286, 177, centerAngle);
+        const labelPoint = pointOnEllipse(cx, cy, 400, 270, centerAngle);
 
         return `
           <g>
@@ -1266,7 +1308,7 @@
       }).join("");
 
       return `
-        <svg class="overview-svg" viewBox="0 0 800 540" role="img"
+        <svg class="overview-svg" viewBox="-30 -30 860 600" role="img"
           aria-label="スタンド座席全体図。発券された座席は黄色く表示されます。">
           <defs>
             <filter id="standGlow" x="-100%" y="-100%" width="300%" height="300%">
@@ -1308,8 +1350,40 @@
         renderStandOverview(assignedSeats);
     }
 
+    function isProductionSeat(seat) {
+      return seat.area === "スタンド" &&
+        (seat.block === "I" || seat.block === "M");
+    }
+
+    function isChakuSeat(seat) {
+      return seat.area === "BOX席" ||
+        (
+          seat.area === "スタンド" &&
+          seat.block === "B" &&
+          seat.row >= 1 &&
+          seat.row <= 6 &&
+          seat.number >= 1 &&
+          seat.number <= 18
+        );
+    }
+
+    function seatsForType(seatType) {
+      return seats.filter(seat => {
+        if (seatType === "production") return isProductionSeat(seat);
+        if (seatType === "chaku") return isChakuSeat(seat);
+
+        return !isProductionSeat(seat) && !isChakuSeat(seat);
+      });
+    }
+
     function chooseAssignments(successfulEntries) {
       const availableKeys = new Set(seats.map(seatKey));
+      const eligibleKeysByIndex = new Map(
+        successfulEntries.map(entry => [
+          entry.index,
+          new Set(seatsForType(entry.seatType).map(seatKey))
+        ])
+      );
       const assignments = new Map();
       const pairRequests = [];
       const singleRequests = [];
@@ -1320,7 +1394,10 @@
       });
 
       for (const index of shuffle(pairRequests)) {
+        const eligibleKeys = eligibleKeysByIndex.get(index);
         const availablePairs = seatPairs.filter(([first, second]) =>
+          eligibleKeys.has(seatKey(first)) &&
+          eligibleKeys.has(seatKey(second)) &&
           availableKeys.has(seatKey(first)) &&
           availableKeys.has(seatKey(second))
         );
@@ -1334,8 +1411,12 @@
       }
 
       for (const index of shuffle(singleRequests)) {
+        const eligibleKeys = eligibleKeysByIndex.get(index);
         const availableSingles = seats
-          .filter(seat => availableKeys.has(seatKey(seat)))
+          .filter(seat =>
+            eligibleKeys.has(seatKey(seat)) &&
+            availableKeys.has(seatKey(seat))
+          )
           .map(seat => [seat]);
         const single = chooseFromUniformBlock(availableSingles);
 
@@ -1359,11 +1440,13 @@
         return;
       }
 
-      const entries = [...nomineeList.querySelectorAll("select")];
+      const entries = [...nomineeList.querySelectorAll("select[data-amount]")];
       const activeEntries = entries
         .map((select, index) => ({
           index,
-          amount: Number(select.value)
+          amount: Number(select.value),
+          seatType: select.closest(".nominee")
+            .querySelector("[data-seat-type]").value
         }))
         .filter(entry => entry.amount > 0);
 
@@ -1401,7 +1484,7 @@
 
       if (!assignments) {
         errorElement.textContent =
-          "座席を割り当てられませんでした。枚数を調整してください。";
+          "選択した席種の座席を割り当てられませんでした。枚数または席種を調整してください。";
         errorElement.classList.remove("hidden");
         return;
       }
@@ -1419,7 +1502,7 @@
         const top = document.createElement("div");
         top.className = "ticket-top";
         top.textContent =
-          `あけおめ発券シュミレーター　｜　${selectedPerformance}`;
+          `あけおめ発券シュミレーター　｜　${selectedPerformance}　｜　${SEAT_TYPE_LABELS[entry.seatType]}`;
 
         const name = document.createElement("strong");
         name.textContent = `名義 ${entry.index + 1}`;
@@ -1428,7 +1511,7 @@
         if (errorNominees.has(entry.index)) {
           const message = document.createElement("p");
           message.className = "nominee-error";
-          message.textContent = "🚨ランエラ発生🚨座席をご用意できませんでした。";
+          message.textContent = "座席をご用意できませんでした。";
           ticket.appendChild(message);
         } else {
           for (const seat of assignments.get(entry.index) || []) {
@@ -1453,6 +1536,7 @@
         if (errorNominees.has(entry.index)) {
           return {
             nominee: entry.index + 1,
+            seatType: entry.seatType,
             error: true,
             seats: []
           };
@@ -1460,6 +1544,7 @@
 
         return {
           nominee: entry.index + 1,
+          seatType: entry.seatType,
           error: false,
           seats: (assignments.get(entry.index) || []).map(formatSeat)
         };
@@ -1538,3 +1623,4 @@
     renderHistory();
   </script>
 </body>
+</html>
